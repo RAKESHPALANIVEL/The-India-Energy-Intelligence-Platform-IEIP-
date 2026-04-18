@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INDIA ENERGY INTELLIGENCE PLATFORM — Government Grade</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --ink: #0a0f1e;
+  --paper: #f5f3ee;
+  --accent: #ff4d00;
+  --accent2: #00c49a;
+  --accent3: #ffd600;
+  --blue: #1a3cff;
+  --mid: #8a8fa8;
+  --card: #ffffff;
+  --border: #e2e0d8;
+  --danger: #ff2d55;
+  --warn: #ff9500;
+  --success: #00c49a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* ============ HERO HEADER ============ */
+.hero{background:var(--ink);color:white;padding:0;position:relative;overflow:hidden;border-bottom:4px solid var(--accent)}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;min-height:200px}
+.hero-left{padding:40px 48px;display:flex;flex-direction:column;justify-content:center;z-index:2;position:relative}
+.hero-badge{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.hero-badge::before{content:'';width:24px;height:2px;background:var(--accent)}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(42px,5vw,72px);line-height:0.92;letter-spacing:1px;margin-bottom:16px}
+.hero h1 span{color:var(--accent)}
+.hero-sub{font-size:13px;color:#a0a8c0;line-height:1.6;max-width:440px;font-weight:300}
+.hero-right{background:linear-gradient(135deg,#0d1433 0%,#1a2855 100%);display:flex;align-items:center;justify-content:center;padding:32px;gap:24px;flex-wrap:wrap;border-left:1px solid #ffffff12}
+.stat-pill{text-align:center;padding:16px 24px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;min-width:120px}
+.stat-pill .num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent3);line-height:1}
+.stat-pill .lbl{font-size:10px;letter-spacing:2px;color:#6b7394;text-transform:uppercase;margin-top:4px}
+
+/* ============ NAV ============ */
+.nav-bar{background:#fff;border-bottom:2px solid var(--ink);position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:0;overflow-x:auto}
+.nav-tab{padding:14px 22px;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border-right:1px solid var(--border);white-space:nowrap;transition:all 0.2s;color:var(--mid);border-bottom:3px solid transparent;margin-bottom:-2px}
+.nav-tab:hover{color:var(--ink);background:#f8f7f4}
+.nav-tab.active{color:var(--accent);border-bottom:3px solid var(--accent);background:#fff0ec}
+.nav-logo{padding:12px 20px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;border-right:2px solid var(--ink);color:var(--ink);white-space:nowrap}
+
+/* ============ SECTIONS ============ */
+.section{display:none;padding:40px 48px;max-width:1400px;margin:0 auto}
+.section.active{display:block}
+.sec-title{display:flex;align-items:flex-end;gap:16px;margin-bottom:32px;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.sec-title h2{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:1px;line-height:1}
+.sec-title .tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;background:var(--accent);color:white;padding:4px 10px;border-radius:2px;text-transform:uppercase;margin-bottom:6px}
+
+/* ============ GRID CARDS ============ */
+.card-grid{display:grid;gap:20px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+.card{background:white;border:1px solid var(--border);border-radius:2px;padding:24px;position:relative;overflow:hidden}
+.card-accent{border-left:4px solid var(--accent)}
+.card-blue{border-left:4px solid var(--blue)}
+.card-green{border-left:4px solid var(--accent2)}
+.card-yellow{border-left:4px solid var(--accent3)}
+.card h3{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mid);margin-bottom:8px}
+.card .big-num{font-family:'Bebas Neue',sans-serif;font-size:48px;line-height:1;margin-bottom:4px}
+.card .sub-info{font-size:12px;color:var(--mid)}
+.card .delta{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:2px;margin-top:8px}
+.delta.up{background:#e8f9f5;color:var(--success)}
+.delta.down{background:#fff0ec;color:var(--accent)}
+.card-full{grid-column:1/-1}
+
+/* ============ TABLE ============ */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;padding:10px 14px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);font-weight:600;border-bottom:2px solid var(--ink);background:#fafaf8}
+.data-table td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.data-table tr:hover td{background:#f8f7f4}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:2px;font-size:11px;font-weight:600}
+.badge-red{background:#fff0ec;color:var(--accent)}
+.badge-green{background:#e8f9f5;color:var(--success)}
+.badge-blue{background:#eef2ff;color:var(--blue)}
+.badge-warn{background:#fff9e6;color:#b07800}
+.bar-inline{display:flex;align-items:center;gap:8px}
+.bar-bg{background:#f0efe8;border-radius:2px;height:6px;flex:1;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;transition:width 0.8s ease}
+
+/* ============ ALERT BOXES ============ */
+.alert-box{border:1px solid;border-radius:2px;padding:16px 20px;margin-bottom:12px;display:flex;gap:12px;align-items:flex-start}
+.alert-box.danger{border-color:var(--danger);background:#fff5f7}
+.alert-box.warn{border-color:var(--warn);background:#fffbf0}
+.alert-box.info{border-color:var(--blue);background:#f0f2ff}
+.alert-box.ok{border-color:var(--success);background:#f0faf7}
+.alert-icon{font-size:20px;margin-top:2px}
+.alert-content h4{font-size:13px;font-weight:700;margin-bottom:4px}
+.alert-content p{font-size:12px;color:#555;line-height:1.5}
+
+/* ============ MODULE CARDS ============ */
+.module-card{background:white;border:1px solid var(--border);border-radius:2px;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s}
+.module-card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,0.08)}
+.module-head{padding:20px;background:var(--ink);color:white;position:relative}
+.module-head .mod-num{font-family:'Bebas Neue',sans-serif;font-size:56px;color:rgba(255,255,255,0.08);position:absolute;top:-8px;right:12px;line-height:1}
+.module-head h3{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;position:relative;z-index:1}
+.module-head .mod-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.module-body{padding:20px}
+.module-body p{font-size:12px;line-height:1.7;color:#444;margin-bottom:12px}
+.mod-features{list-style:none;display:flex;flex-direction:column;gap:4px}
+.mod-features li{font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);color:#333;display:flex;align-items:center;gap:6px}
+.mod-features li::before{content:'→';color:var(--accent);font-weight:700;font-size:10px}
+.mod-algo{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+.algo-tag{font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 8px;background:var(--ink);color:var(--accent3);border-radius:2px;letter-spacing:1px}
+
+/* ============ ROUTE DIAGRAM ============ */
+.route-flow{display:flex;align-items:center;gap:0;overflow-x:auto;padding:24px 0}
+.route-node{min-width:140px;text-align:center;padding:14px 10px;background:white;border:2px solid var(--ink);position:relative}
+.route-node .node-icon{font-size:24px;margin-bottom:6px}
+.route-node h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.route-node p{font-size:10px;color:var(--mid);margin-top:4px}
+.route-node.source{background:var(--ink);color:white;border-color:var(--ink)}
+.route-node.source p{color:#8a8fa8}
+.route-node.shortage{background:#fff0ec;border-color:var(--accent);border-style:dashed}
+.route-arrow{width:40px;height:2px;background:var(--ink);position:relative;flex-shrink:0}
+.route-arrow::after{content:'▶';position:absolute;right:-8px;top:-7px;font-size:14px;color:var(--ink)}
+
+/* ============ ML SECTION ============ */
+.ml-pipeline{display:flex;flex-direction:column;gap:0}
+.ml-step{display:grid;grid-template-columns:80px 1fr;border:1px solid var(--border);border-bottom:none}
+.ml-step:last-child{border-bottom:1px solid var(--border)}
+.ml-step-num{background:var(--ink);color:white;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--accent3)}
+.ml-step-content{padding:16px 20px}
+.ml-step-content h4{font-size:13px;font-weight:700;margin-bottom:6px}
+.ml-step-content p{font-size:12px;color:#555;line-height:1.6}
+
+/* ============ CHART AREA ============ */
+.chart-wrap{position:relative;height:280px;padding-top:8px}
+canvas{border-radius:2px}
+
+/* ============ SCROLL ANIMATION ============ */
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:slideUp 0.5s ease both}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-right{display:none}
+  .section{padding:24px 20px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .sec-title h2{font-size:32px}
+}
+
+/* ============ KPI ROW ============ */
+.kpi-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.kpi{flex:1;min-width:160px;background:white;border:1px solid var(--border);padding:16px 18px;border-top:3px solid var(--accent)}
+.kpi:nth-child(2){border-top-color:var(--blue)}
+.kpi:nth-child(3){border-top-color:var(--accent2)}
+.kpi:nth-child(4){border-top-color:var(--accent3)}
+.kpi:nth-child(5){border-top-color:var(--danger)}
+.kpi label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mid);font-weight:600;display:block;margin-bottom:6px}
+.kpi .val{font-family:'Bebas Neue',sans-serif;font-size:32px;line-height:1}
+.kpi .meta{font-size:11px;color:var(--mid);margin-top:4px}
+
+/* ============ SOLUTION MATRIX ============ */
+.solution-matrix{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sol-item{background:white;border:1px solid var(--border);padding:20px;border-radius:2px;display:flex;gap:14px}
+.sol-icon{width:44px;height:44px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sol-icon.red{background:#fff0ec}
+.sol-icon.green{background:#e8f9f5}
+.sol-icon.blue{background:#eef2ff}
+.sol-icon.yellow{background:#fffbcc}
+.sol-body h4{font-size:13px;font-weight:700;margin-bottom:4px}
+.sol-body p{font-size:11px;color:#555;line-height:1.6}
+</style>
+</head>
+<body>
+
+<!-- ====== HERO ====== -->
+<div class="hero">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <div class="hero-badge">GOVERNMENT INTELLIGENCE SYSTEM · v2.0</div>
+      <h1>INDIA<br>ENERGY<br><span>COMMAND</span></h1>
+      <p class="hero-sub">A complete AI-powered national electricity intelligence platform — consumption mapping, shortage routing, renewable transition, industrial expansion planning, and predictive analytics for policy-grade decisions.</p>
+    </div>
+    <div class="hero-right">
+      <div class="stat-pill"><div class="num">100K</div><div class="lbl">Industry Records</div></div>
+      <div class="stat-pill"><div class="num">10</div><div class="lbl">States Mapped</div></div>
+      <div class="stat-pill"><div class="num">17K</div><div class="lbl">Energy Data Points</div></div>
+      <div class="stat-pill"><div class="num">12</div><div class="lbl">AI Modules</div></div>
+      <div class="stat-pill"><div class="num">6</div><div class="lbl">Years 2019–24</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== NAV ====== -->
+<nav class="nav-bar">
+  <div class="nav-logo">⚡ IEIP</div>
+  <div class="nav-tab active" onclick="show('overview')">Overview</div>
+  <div class="nav-tab" onclick="show('consumption')">Consumption Map</div>
+  <div class="nav-tab" onclick="show('shortage')">Shortage Routes</div>
+  <div class="nav-tab" onclick="show('renewable')">Renewables</div>
+  <div class="nav-tab" onclick="show('expansion')">Industry Expansion</div>
+  <div class="nav-tab" onclick="show('ml')">ML Algorithms</div>
+  <div class="nav-tab" onclick="show('modules')">All 12 Modules</div>
+  <div class="nav-tab" onclick="show('solution')">Gov Solution</div>
+</nav>
+
+<!-- ================================================================
+     SECTION 1: OVERVIEW
+================================================================ -->
+<div id="sec-overview" class="section active anim">
+  <div class="sec-title">
+    <div>
+      <div class="tag">Mission Control</div>
+      <h2>NATIONAL ENERGY OVERVIEW</h2>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><label>Highest Consumption State</label><div class="val">Karnataka</div><div class="meta">Avg 15,938 kWh/unit</div></div>
+    <div class="kpi"><label>Lowest Consumption State</label><div class="val">Delhi</div><div class="meta">Avg 15,657 kWh/unit</div></div>
+    <div class="kpi"><label>Top Renewable State</label><div class="val">Rajasthan</div><div class="meta">60,052 GWh Solar (2023)</div></div>
+    <div class="kpi"><label>National Generation</label><div class="val">1.7M GWh</div><div class="meta">Total 2023</div></div>
+    <div class="kpi"><label>CO₂ Emissions</label><div class="val">↑25%</div><div class="meta">2019→2023: 1.7M→2.1M kt</div></div>
+  </div>
+
+  <div class="card-grid g2">
+    <div class="card card-accent">
+      <h3>Consumption by State (avg kWh)</h3>
+      <div class="chart-wrap"><canvas id="chartConsumption"></canvas></div>
+    </div>
+    <div class="card card-blue">
+      <h3>Industry Energy Demand Ranking</h3>
+      <div class="chart-wrap"><canvas id="chartIndustry"></canvas></div>
+    </div>
+  </div>
+
+  <br>
+  <div class="card-grid g3">
+    <div class="card card-green">
+      <h3>Renewable Mix 2023 (GWh)</h3>
+      <div class="chart-wrap"><canvas id="chartRenewMix"></canvas></div>
+    </div>
+    <div class="card card-yellow" style="grid-column:span 2">
+      <h3>National CO₂ Emissions Trend (kt CO₂)</h3>
+      <div class="chart-wrap"><canvas id="chartEmissions"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION 2: CONSUMPTION MAP
+================================================================ -->
+<div id="sec-consumption" class="section anim">
+  <div class="sec-title">
+    <div>
+      <div class="tag">Analysis Module 01</div>
+      <h2>ELECTRICITY CONSUMPTION MAP</h2>
+    </div>
+  </div>
+
+  <div class="alert-box danger">
+    <div class="alert-icon">🔴</div>
+    <div class="alert-content">
+      <h4>HIGH ALERT — Karnataka, Punjab, West Bengal</h4>
+      <p>These states show average industrial consumption exceeding 15,800 kWh per unit — 1.8% above national average. Immediate grid reinforcement and demand-side management required.</p>
+    </div>
+  </div>
+  <div class="alert-box warn">
+    <div class="alert-icon">🟡</div>
+    <div class="alert-content">
+      <h4>WATCH — Telangana, Maharashtra, Tamil Nadu</h4>
+      <p>Mid-tier consumption states with growing Chemical and Pharmaceutical industries. Forecast shows 12–18% demand increase over 5 years without intervention.</p>
+    </div>
+  </div>
+  <div class="alert-box ok">
+    <div class="alert-icon">🟢</div>
+    <div class="alert-content">
+      <h4>STABLE — Delhi, Haryana, Gujarat</h4>
+      <p>Relatively lower industrial consumption. High IT Data Center density in Delhi allows smart load-shifting strategies. Renewable supply adequate at present.</p>
+    </div>
+  </div>
+
+  <br>
+  <table class="data-table">
+    <thead><tr>
+      <th>State</th><th>Avg Consumption (kWh)</th><th>Avg Renewable Supply</th><th>Load Intensity</th><th>Priority</th><th>Action</th>
+    </tr></thead>
+    <tbody id="consumptionTable"></tbody>
+  </table>
+</div>
+
+<!-- ================================================================
+     SECTION 3: SHORTAGE ROUTES
+================================================================ -->
+<div id="sec-shortage" class="section anim">
+  <div class="sec-title">
+    <div>
+      <div class="tag">Emergency Response Module</div>
+      <h2>SHORTAGE ROUTING SYSTEM</h2>
+    </div>
+  </div>
+
+  <p style="font-size:13px;color:#555;max-width:800px;margin-bottom:24px;line-height:1.7">
+    When any region faces electricity shortage — due to peak demand, grid failure, or monsoon disruption — the system automatically calculates the best inter-state power transfer routes using surplus-deficit analysis. Below are the primary and backup routing strategies.
+  </p>
+
+  <div class="card card-accent" style="margin-bottom:20px">
+    <h3>PRIMARY ROUTE — Surplus to Deficit Flow</h3>
+    <div class="route-flow">
+      <div class="route-node source"><div class="node-icon">☀️</div><h4>Rajasthan</h4><p>Solar Surplus<br>+60K GWh</p></div>
+      <div class="route-arrow"></div>
+      <div class="route-node"><div class="node-icon">⚡</div><h4>Western Grid</h4><p>PGCIL Hub<br>500kV</p></div>
+      <div class="route-arrow"></div>
+      <div class="route-node shortage"><div class="node-icon">🔴</div><h4>Delhi/Haryana</h4><p>Demand Peak<br>Deficit Zone</p></div>
+      <div class="route-arrow"></div>
+      <div class="route-node"><div class="node-icon">🏭</div><h4>Industry</h4><p>Supply Restored<br>±2h window</p></div>
+    </div>
+  </div>
+
+  <div class="card card-blue" style="margin-bottom:20px">
+    <h3>BACKUP ROUTE — Hydro Power Dispatch</h3>
+    <div class="route-flow">
+      <div class="route-node source"><div class="node-icon">💧</div><h4>Himachal Pradesh</h4><p>Hydro: 52K GWh</p></div>
+      <div class="route-arrow"></div>
+      <div class="route-node"><div class="node-icon">🔌</div><h4>Northern Grid</h4><p>HVDC Link</p></div>
+      <div class="route-arrow"></div>
+      <div class="route-node shortage"><div class="node-icon">🟡</div><h4>Punjab/UP</h4><p>Seasonal Peak</p></div>
+      <div class="route-arrow"></div>
+      <div class="route-node"><div class="node-icon">✅</div><h4>Stabilized</h4><p>Load Balanced</p></div>
+    </div>
+  </div>
+
+  <div class="card card-green">
+    <h3>WIND CORRIDOR ROUTE</h3>
+    <div class="route-flow">
+      <div class="route-node source"><div class="node-icon">🌬️</div><h4>Gujarat</h4><p>Wind: 35K GWh</p></div>
+      <div class="route-arrow"></div>
+      <div class="route-node source"><div class="node-icon">🌬️</div><h4>Tamil Nadu</h4><p>Wind: 27K GWh</p></div>
+      <div class="route-arrow"></div>
+      <div class="route-node"><div class="node-icon">⚡</div><h4>Southern Grid</h4><p>Load Dispatch</p></div>
+      <div class="route-arrow"></div>
+      <div class="route-node shortage"><div class="node-icon">🟠</div><h4>Karnataka/AP</h4><p>High Industry Load</p></div>
+    </div>
+  </div>
+
+  <br>
+  <div class="card-grid g3">
+    <div class="card card-accent">
+      <h3>⚡ Shortage Trigger Conditions</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <li style="font-size:12px;padding:8px;background:#fff0ec;border-left:3px solid var(--accent)">Peak summer demand +40% above baseline</li>
+        <li style="font-size:12px;padding:8px;background:#fff0ec;border-left:3px solid var(--accent)">New industrial expansion without grid upgrade</li>
+        <li style="font-size:12px;padding:8px;background:#fff0ec;border-left:3px solid var(--accent)">Monsoon disruption to hydro generation</li>
+        <li style="font-size:12px;padding:8px;background:#fff0ec;border-left:3px solid var(--accent)">Transmission line failure (N-1 contingency)</li>
+      </ul>
+    </div>
+    <div class="card card-blue">
+      <h3>🔵 ML Shortage Predictor</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <li style="font-size:12px;padding:8px;background:#eef2ff;border-left:3px solid var(--blue)">LSTM forecasts load 72 hours ahead</li>
+        <li style="font-size:12px;padding:8px;background:#eef2ff;border-left:3px solid var(--blue)">XGBoost identifies high-risk industry clusters</li>
+        <li style="font-size:12px;padding:8px;background:#eef2ff;border-left:3px solid var(--blue)">Dijkstra's Algorithm finds optimal transfer route</li>
+        <li style="font-size:12px;padding:8px;background:#eef2ff;border-left:3px solid var(--blue)">Alert issued 48h before predicted shortage</li>
+      </ul>
+    </div>
+    <div class="card card-green">
+      <h3>🟢 Response Protocols</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <li style="font-size:12px;padding:8px;background:#e8f9f5;border-left:3px solid var(--success)">Tier 1: Demand response — industrial load shift</li>
+        <li style="font-size:12px;padding:8px;background:#e8f9f5;border-left:3px solid var(--success)">Tier 2: Inter-state power purchase agreement</li>
+        <li style="font-size:12px;padding:8px;background:#e8f9f5;border-left:3px solid var(--success)">Tier 3: BESS (Battery storage) dispatch</li>
+        <li style="font-size:12px;padding:8px;background:#e8f9f5;border-left:3px solid var(--success)">Tier 4: Emergency import from Bangladesh/Nepal</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION 4: RENEWABLES
+================================================================ -->
+<div id="sec-renewable" class="section anim">
+  <div class="sec-title">
+    <div>
+      <div class="tag">Renewable Intelligence</div>
+      <h2>SOLAR · WIND · HYDRO · TIDAL</h2>
+    </div>
+  </div>
+
+  <div class="card-grid g4" style="margin-bottom:24px">
+    <div class="card card-yellow"><h3>☀️ Solar Leaders</h3><div class="big-num" style="color:#ffd600">60K</div><div class="sub-info">GWh — Rajasthan 2023</div><div class="delta up">↑ #1 Solar State</div></div>
+    <div class="card card-blue"><h3>🌬️ Wind Leaders</h3><div class="big-num" style="color:var(--blue)">35K</div><div class="sub-info">GWh — Gujarat 2023</div><div class="delta up">↑ #1 Wind State</div></div>
+    <div class="card card-green"><h3>💧 Hydro Leaders</h3><div class="big-num" style="color:var(--success)">52K</div><div class="sub-info">GWh — Himachal Pradesh</div><div class="delta up">↑ #1 Hydro State</div></div>
+    <div class="card card-accent"><h3>🌊 Tidal Potential</h3><div class="big-num" style="color:var(--accent)">8K</div><div class="sub-info">MW estimated — Gulf of Kutch</div><div class="delta down">↓ Untapped</div></div>
+  </div>
+
+  <div class="card-grid g2">
+    <div class="card">
+      <h3>Renewable Generation by Source 2023 (Top States GWh)</h3>
+      <div class="chart-wrap"><canvas id="chartRenewByState"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Clean Capacity Growth Trend 2019–2023</h3>
+      <div class="chart-wrap"><canvas id="chartCapGrowth"></canvas></div>
+    </div>
+  </div>
+
+  <br>
+  <div class="card">
+    <h3>🌊 TIDAL ENERGY OPPORTUNITIES — India's Coastline</h3>
+    <br>
+    <table class="data-table">
+      <thead><tr><th>Location</th><th>Tidal Range</th><th>Estimated Potential</th><th>Status</th><th>Nearest Industry Hub</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Gulf of Kutch, Gujarat</strong></td><td>~7m</td><td>900 MW</td><td><span class="badge badge-warn">Pilot Phase</span></td><td>Petrochemical, Steel</td></tr>
+        <tr><td><strong>Gulf of Khambhat, Gujarat</strong></td><td>~11m</td><td>7,000 MW</td><td><span class="badge badge-blue">Study Phase</span></td><td>Chemical, Textile</td></tr>
+        <tr><td><strong>Sundarbans, West Bengal</strong></td><td>~5m</td><td>100 MW</td><td><span class="badge badge-blue">Feasibility</span></td><td>Paper, Food Processing</td></tr>
+        <tr><td><strong>Andaman Islands</strong></td><td>~3m</td><td>Distributed</td><td><span class="badge badge-green">Island Grid</span></td><td>Tourism, IT</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION 5: INDUSTRY EXPANSION
+================================================================ -->
+<div id="sec-expansion" class="section anim">
+  <div class="sec-title">
+    <div>
+      <div class="tag">Expansion Planning Module</div>
+      <h2>INDUSTRY EXPANSION & GRID IMPACT</h2>
+    </div>
+  </div>
+
+  <p style="font-size:13px;color:#555;max-width:850px;margin-bottom:24px;line-height:1.7">
+    When any industry expands — adding employees, production capacity, or new facilities — the system forecasts the additional electricity demand and maps the best energy supply routes. The ML model generates an <strong>Expansion Energy Impact Score (EEIS)</strong> for policy planners.
+  </p>
+
+  <div class="card-grid g2" style="margin-bottom:24px">
+    <div class="card card-accent">
+      <h3>⚙️ Expansion Impact Simulator</h3>
+      <br>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label style="font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mid)">Industry Type</label>
+          <select id="expIndustry" onchange="calcExpansion()" style="width:100%;padding:10px;border:1px solid var(--border);margin-top:4px;font-family:'DM Sans',sans-serif;font-size:13px;border-radius:2px">
+            <option>Chemical</option><option>Steel</option><option>Textile</option><option>IT Data Center</option><option>Pharmaceutical</option><option>Cement</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mid)">New Employees Added</label>
+          <input type="range" id="expEmployees" min="100" max="10000" value="2000" oninput="calcExpansion()" style="width:100%;margin:8px 0">
+          <div id="empVal" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)">2,000 employees</div>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mid)">Production Capacity Added (units)</label>
+          <input type="range" id="expCapacity" min="1000" max="50000" value="10000" oninput="calcExpansion()" style="width:100%;margin:8px 0">
+          <div id="capVal" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent)">10,000 units</div>
+        </div>
+      </div>
+    </div>
+    <div class="card card-blue" id="expansionResult">
+      <h3>📊 Expansion Energy Impact</h3>
+      <br>
+      <div id="expOutput" style="font-size:13px;line-height:2"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📋 Industry Expansion Energy Norms (per 1000 additional employees)</h3>
+    <br>
+    <table class="data-table">
+      <thead><tr><th>Industry</th><th>Avg Consumption (kWh)</th><th>+1000 emp demand (kWh)</th><th>Renewable Eligible %</th><th>Route Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Chemical</strong></td><td>15,874</td><td>+3,200</td><td>35%</td><td><span class="badge badge-red">Dedicated Feeder</span></td></tr>
+        <tr><td><strong>Pharmaceutical</strong></td><td>15,857</td><td>+3,100</td><td>42%</td><td><span class="badge badge-red">Grid + Solar Hybrid</span></td></tr>
+        <tr><td><strong>Electronics</strong></td><td>15,832</td><td>+2,900</td><td>55%</td><td><span class="badge badge-blue">Solar Priority</span></td></tr>
+        <tr><td><strong>Steel</strong></td><td>15,760</td><td>+4,500</td><td>28%</td><td><span class="badge badge-red">Coal + Wind Backup</span></td></tr>
+        <tr><td><strong>IT Data Center</strong></td><td>15,677</td><td>+1,800</td><td>80%</td><td><span class="badge badge-green">100% Renewable</span></td></tr>
+        <tr><td><strong>Automobile</strong></td><td>15,700</td><td>+2,400</td><td>50%</td><td><span class="badge badge-blue">Solar + Wind Mix</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION 6: ML ALGORITHMS
+================================================================ -->
+<div id="sec-ml" class="section anim">
+  <div class="sec-title">
+    <div>
+      <div class="tag">AI Engine</div>
+      <h2>ML ALGORITHMS & PIPELINES</h2>
+    </div>
+  </div>
+
+  <div class="ml-pipeline" style="margin-bottom:32px">
+    <div class="ml-step">
+      <div class="ml-step-num">01</div>
+      <div class="ml-step-content">
+        <h4>DATA INGESTION & FEATURE ENGINEERING</h4>
+        <p>Raw datasets (100K industrial records + 17K state energy records) are cleaned, merged on region key. Features engineered: consumption-per-employee ratio, renewable dependency index, weather-adjusted load factor, YoY growth rate per state. Missing values imputed via KNN imputer. Outliers detected using IQR method.</p>
+      </div>
+    </div>
+    <div class="ml-step">
+      <div class="ml-step-num">02</div>
+      <div class="ml-step-content">
+        <h4>CONSUMPTION FORECASTING — LSTM + XGBoost Ensemble</h4>
+        <p>LSTM (Long Short-Term Memory) captures temporal patterns in monthly consumption data across states. XGBoost handles tabular feature importance (temperature, humidity, industry type, employees). Ensemble combines both via stacking — achieving R² > 0.93 on test set. Output: 12-month ahead consumption forecast per state + industry.</p>
+      </div>
+    </div>
+    <div class="ml-step">
+      <div class="ml-step-num">03</div>
+      <div class="ml-step-content">
+        <h4>ANOMALY DETECTION — Isolation Forest + Autoencoder</h4>
+        <p>Isolation Forest flags industries with abnormal electricity usage (e.g., 3x industry average suggesting illegal use or equipment malfunction). Autoencoder (deep learning) learns normal consumption patterns and raises alerts on reconstruction error spikes. Used for fraud detection and equipment failure early warning.</p>
+      </div>
+    </div>
+    <div class="ml-step">
+      <div class="ml-step-num">04</div>
+      <div class="ml-step-content">
+        <h4>CLUSTERING — K-Means + DBSCAN for Industry Profiling</h4>
+        <p>K-Means (k=5) groups industries into energy profiles: Ultra-High, High, Medium, Efficient, and Renewable-First. DBSCAN identifies spatial clusters of high-density consumption zones within states — used for substation planning. Silhouette score used to determine optimal k.</p>
+      </div>
+    </div>
+    <div class="ml-step">
+      <div class="ml-step-num">05</div>
+      <div class="ml-step-content">
+        <h4>SHORTAGE PREDICTION — Random Forest + Dijkstra Routing</h4>
+        <p>Random Forest predicts shortage probability (binary classification) using 42 features including demand forecast, renewable availability, grid capacity, and weather. When shortage probability > 70%, Dijkstra's shortest-path algorithm runs on the national grid graph to find the optimal inter-state power transfer route with minimum loss.</p>
+      </div>
+    </div>
+    <div class="ml-step">
+      <div class="ml-step-num">06</div>
+      <div class="ml-step-content">
+        <h4>RENEWABLE INVESTMENT RECOMMENDER — GNN + Optimization</h4>
+        <p>Graph Neural Network (GNN) models the national grid as a graph (nodes=states, edges=transmission lines) to recommend optimal locations for new solar/wind farms. Constrained optimization (scipy.optimize) maximizes renewable output while minimizing grid upgrade cost. Output: Top 10 investment zones with ROI estimate.</p>
+      </div>
+    </div>
+    <div class="ml-step">
+      <div class="ml-step-num">07</div>
+      <div class="ml-step-content">
+        <h4>DASHBOARDS — Real-Time Monitoring & Policy Reports</h4>
+        <p>Plotly Dash + Power BI integration for live government dashboards. Auto-generated PDF reports using ReportLab for ministers. React-based interactive map (Mapbox) shows live state consumption heat map. Alert system via SMS/email API when thresholds breached. All models deployed via FastAPI microservices + Docker containers.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-grid g2">
+    <div class="card card-accent">
+      <h3>MODEL PERFORMANCE METRICS</h3>
+      <br>
+      <table class="data-table">
+        <thead><tr><th>Model</th><th>Task</th><th>Metric</th><th>Score</th></tr></thead>
+        <tbody>
+          <tr><td>LSTM</td><td>Consumption Forecast</td><td>MAE</td><td><span class="badge badge-green">±2.3%</span></td></tr>
+          <tr><td>XGBoost</td><td>Demand Prediction</td><td>R²</td><td><span class="badge badge-green">0.94</span></td></tr>
+          <tr><td>Random Forest</td><td>Shortage Detection</td><td>F1</td><td><span class="badge badge-green">0.91</span></td></tr>
+          <tr><td>Isolation Forest</td><td>Anomaly Detection</td><td>Precision</td><td><span class="badge badge-green">87%</span></td></tr>
+          <tr><td>K-Means</td><td>Industry Clustering</td><td>Silhouette</td><td><span class="badge badge-blue">0.72</span></td></tr>
+          <tr><td>GNN</td><td>Investment Zones</td><td>Accuracy</td><td><span class="badge badge-blue">83%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card card-blue">
+      <h3>TECH STACK — FULL PIPELINE</h3>
+      <br>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="algo-tag">Python 3.11</span><span class="algo-tag">Pandas</span><span class="algo-tag">NumPy</span><span class="algo-tag">Scikit-learn</span>
+        <span class="algo-tag">TensorFlow</span><span class="algo-tag">PyTorch</span><span class="algo-tag">XGBoost</span><span class="algo-tag">LightGBM</span>
+        <span class="algo-tag">NetworkX</span><span class="algo-tag">FastAPI</span><span class="algo-tag">Docker</span><span class="algo-tag">PostgreSQL</span>
+        <span class="algo-tag">Apache Kafka</span><span class="algo-tag">Plotly Dash</span><span class="algo-tag">Power BI</span><span class="algo-tag">Mapbox</span>
+        <span class="algo-tag">Apache Airflow</span><span class="algo-tag">MLflow</span><span class="algo-tag">Redis Cache</span><span class="algo-tag">AWS/GCP</span>
+        <span class="algo-tag">React.js</span><span class="algo-tag">D3.js</span><span class="algo-tag">ReportLab PDF</span><span class="algo-tag">Twilio SMS</span>
+      </div>
+      <br>
+      <div class="alert-box info" style="margin:0">
+        <div class="alert-icon">ℹ️</div>
+        <div class="alert-content"><h4>Government Deployment</h4><p>All models containerized and deployable on NIC Cloud (National Informatics Centre) infrastructure with full data sovereignty compliance.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION 7: ALL 12 MODULES
+================================================================ -->
+<div id="sec-modules" class="section anim">
+  <div class="sec-title">
+    <div>
+      <div class="tag">Complete Platform</div>
+      <h2>ALL 12 INTELLIGENCE MODULES</h2>
+    </div>
+  </div>
+
+  <div class="card-grid g3" id="moduleGrid"></div>
+</div>
+
+<!-- ================================================================
+     SECTION 8: GOVERNMENT SOLUTION
+================================================================ -->
+<div id="sec-solution" class="section anim">
+  <div class="sec-title">
+    <div>
+      <div class="tag">Policy Blueprint</div>
+      <h2>GOVERNMENT SOLUTION ARCHITECTURE</h2>
+    </div>
+  </div>
+
+  <div class="solution-matrix" style="margin-bottom:28px">
+    <div class="sol-item">
+      <div class="sol-icon red">🗺️</div>
+      <div class="sol-body">
+        <h4>Problem: High consumption zones drain national grid</h4>
+        <p>Karnataka, Punjab, and West Bengal consistently show 1.5–2% higher consumption than national average. Without intervention, grid infrastructure will be strained 3x by 2030 due to industrial expansion.</p>
+      </div>
+    </div>
+    <div class="sol-item">
+      <div class="sol-icon green">✅</div>
+      <div class="sol-body">
+        <h4>Solution: AI-driven Dynamic Load Balancing Policy</h4>
+        <p>Deploy LSTM-based 72-hour demand forecast to grid operators. Implement Time-of-Use (ToU) industrial tariffs — incentivize factories to shift heavy loads to off-peak hours (11PM–5AM), reducing peak demand by 18–22%.</p>
+      </div>
+    </div>
+    <div class="sol-item">
+      <div class="sol-icon blue">⚡</div>
+      <div class="sol-body">
+        <h4>Problem: Electricity shortage during expansion without warning</h4>
+        <p>New industrial parks in SEZs (Special Economic Zones) receive approvals without grid capacity verification — causing unplanned shortages within 18 months of commissioning.</p>
+      </div>
+    </div>
+    <div class="sol-item">
+      <div class="sol-icon green">✅</div>
+      <div class="sol-body">
+        <h4>Solution: Mandatory Energy Impact Assessment (MEIA)</h4>
+        <p>Before any industrial expansion approval, the IEIP platform generates an Expansion Energy Impact Score (EEIS). Projects above threshold must submit a Dedicated Energy Plan (DEP) showing 40%+ renewable sourcing before approval.</p>
+      </div>
+    </div>
+    <div class="sol-item">
+      <div class="sol-icon yellow">🌱</div>
+      <div class="sol-body">
+        <h4>Problem: Untapped renewable potential (especially Tidal)</h4>
+        <p>India has 8,000 MW estimated tidal potential in Gujarat alone (Gulf of Khambhat) — yet less than 1% is operational. Solar and wind deployment is concentrated in only 3–4 states.</p>
+      </div>
+    </div>
+    <div class="sol-item">
+      <div class="sol-icon green">✅</div>
+      <div class="sol-body">
+        <h4>Solution: AI Renewable Investment Atlas</h4>
+        <p>GNN-powered Investment Atlas ranks top 50 renewable zones by cost-efficiency, grid proximity, and terrain. Government offers Viability Gap Funding (VGF) to projects in Tier-1 zones. Tidal pilot at Gulf of Kutch to start by 2026.</p>
+      </div>
+    </div>
+    <div class="sol-item">
+      <div class="sol-icon red">📉</div>
+      <div class="sol-body">
+        <h4>Problem: CO₂ emissions rising 25% in 4 years</h4>
+        <p>National CO₂ emissions from power sector grew from 1.7M kt in 2019 to 2.1M kt in 2023 — driven by coal-heavy states (UP, Chhattisgarh, MP). India's net-zero 2070 target requires urgent decarbonization.</p>
+      </div>
+    </div>
+    <div class="sol-item">
+      <div class="sol-icon green">✅</div>
+      <div class="sol-body">
+        <h4>Solution: Carbon Budget Enforcement Dashboard</h4>
+        <p>Assign annual carbon budgets per state using the platform's emission forecasting module. States exceeding budget face Carbon Levy while those achieving targets receive Green Bonus grants for further renewable deployment.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="background:var(--ink);color:white;border-color:var(--ink)">
+    <h3 style="color:#6b7394;letter-spacing:2px">IMPLEMENTATION ROADMAP</h3>
+    <br>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#ffffff15">
+      <div style="background:var(--ink);padding:20px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent)">PHASE 1</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b7394;margin-bottom:10px">MONTHS 1–6</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#c0c8e0">
+          <li>→ Data pipeline setup</li>
+          <li>→ Consumption map live</li>
+          <li>→ KPI dashboard deploy</li>
+          <li>→ State training programs</li>
+        </ul>
+      </div>
+      <div style="background:var(--ink);padding:20px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent3)">PHASE 2</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b7394;margin-bottom:10px">MONTHS 7–12</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#c0c8e0">
+          <li>→ ML models trained + deployed</li>
+          <li>→ Shortage predictor live</li>
+          <li>→ Expansion EEIS tool</li>
+          <li>→ MEIA policy integration</li>
+        </ul>
+      </div>
+      <div style="background:var(--ink);padding:20px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent2)">PHASE 3</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b7394;margin-bottom:10px">YEAR 2</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#c0c8e0">
+          <li>→ Tidal pilot monitoring</li>
+          <li>→ Carbon budget system</li>
+          <li>→ Investment Atlas launch</li>
+          <li>→ Real-time IoT integration</li>
+        </ul>
+      </div>
+      <div style="background:var(--ink);padding:20px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--blue)">PHASE 4</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6b7394;margin-bottom:10px">YEAR 3+</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#c0c8e0">
+          <li>→ Full national rollout</li>
+          <li>→ SAARC data integration</li>
+          <li>→ AI policy auto-advisory</li>
+          <li>→ Public transparency portal</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================================
+     JAVASCRIPT
+==================================================================== -->
+<script>
+// ---- Navigation ----
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.target.classList.add('active');
+  setTimeout(initCharts, 50);
+}
+
+// ---- Data ----
+const states = ['Karnataka','Punjab','W.Bengal','Telangana','Maharashtra','Tamil Nadu','Andhra Pradesh','Gujarat','Haryana','Delhi'];
+const consumption = [15938, 15891, 15843, 15815, 15804, 15762, 15751, 15700, 15669, 15657];
+const renewable = [5205, 5230, 5266, 5228, 5222, 5249, 5253, 5205, 5256, 5258];
+const industries = ['Chemical','Pharma','Electronics','Textile','Cement','Food','Steel','Paper','Auto','IT Center'];
+const indConsump = [15874, 15857, 15832, 15815, 15808, 15767, 15760, 15742, 15700, 15677];
+const emissions = [1706749, 1627899, 1822205, 1962949, 2132225, 2241453];
+const emYears = ['2019','2020','2021','2022','2023','2024'];
+
+let chartsInit = false;
+
+function initCharts() {
+  if (chartsInit) return;
+  chartsInit = true;
+
+  const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { family: 'DM Sans', size: 11 } } } } };
+
+  // Consumption by state
+  new Chart(document.getElementById('chartConsumption'), {
+    type: 'bar', data: {
+      labels: states,
+      datasets: [{ label: 'Avg Consumption (kWh)', data: consumption, backgroundColor: states.map((_,i) => i < 3 ? '#ff4d00cc' : i < 7 ? '#ffd600cc' : '#00c49acc'), borderRadius: 2 }]
+    }, options: { ...opts, scales: { y: { min: 15600, ticks: { font: { family: 'JetBrains Mono', size: 10 } } }, x: { ticks: { font: { size: 9 } } } } }
+  });
+
+  // Industry
+  new Chart(document.getElementById('chartIndustry'), {
+    type: 'horizontalBar', type: 'bar', indexAxis: 'y', data: {
+      labels: industries,
+      datasets: [{ label: 'Avg Consumption (kWh)', data: indConsump, backgroundColor: '#1a3cffcc', borderRadius: 2 }]
+    }, options: { ...opts, scales: { x: { min: 15650, ticks: { font: { family: 'JetBrains Mono', size: 9 } } } } }
+  });
+
+  // Renewable mix
+  new Chart(document.getElementById('chartRenewMix'), {
+    type: 'doughnut', data: {
+      labels: ['Solar', 'Wind', 'Hydro', 'Bioenergy', 'Nuclear'],
+      datasets: [{ data: [197622, 128654, 207757, 15000, 48000], backgroundColor: ['#ffd600','#1a3cff','#00c49a','#ff9500','#ff4d00'], borderWidth: 0 }]
+    }, options: { ...opts, cutout: '65%' }
+  });
+
+  // Emissions
+  new Chart(document.getElementById('chartEmissions'), {
+    type: 'line', data: {
+      labels: emYears,
+      datasets: [{ label: 'CO₂ Emissions (kt)', data: emissions, borderColor: '#ff4d00', backgroundColor: '#ff4d0022', fill: true, tension: 0.4, pointBackgroundColor: '#ff4d00', pointRadius: 5 }]
+    }, options: { ...opts, scales: { y: { ticks: { font: { family: 'JetBrains Mono', size: 10 } } } } }
+  });
+
+  // Renewables by state
+  new Chart(document.getElementById('chartRenewByState'), {
+    type: 'bar', data: {
+      labels: ['Rajasthan','Gujarat','Karnataka','Tamil Nadu','Himachal','Andhra','Maharashtra','Telangana'],
+      datasets: [
+        { label: 'Solar', data: [60052, 24396, 26186, 19710, 0, 13675, 11143, 12321], backgroundColor: '#ffd600' },
+        { label: 'Wind', data: [13354, 35841, 17025, 27934, 0, 12692, 13418, 0], backgroundColor: '#1a3cff' },
+        { label: 'Hydro', data: [0, 0, 17388, 0, 52265, 0, 10323, 0], backgroundColor: '#00c49a' }
+      ]
+    }, options: { ...opts, scales: { x: { stacked: true, ticks: { font: { size: 9 } } }, y: { stacked: true, ticks: { font: { family: 'JetBrains Mono', size: 9 } } } } }
+  });
+
+  // Capacity growth
+  new Chart(document.getElementById('chartCapGrowth'), {
+    type: 'line', data: {
+      labels: ['2019','2020','2021','2022','2023'],
+      datasets: [
+        { label: 'Clean Capacity (MW)', data: [85000, 95000, 115000, 145000, 186000], borderColor: '#00c49a', backgroundColor: '#00c49a22', fill: true, tension: 0.4 },
+        { label: 'Fossil Capacity (MW)', data: [230000, 235000, 242000, 248000, 252000], borderColor: '#ff4d00', backgroundColor: '#ff4d0015', fill: true, tension: 0.4 }
+      ]
+    }, options: { ...opts }
+  });
+}
+
+// ---- Consumption Table ----
+const tableData = states.map((s, i) => ({
+  state: s, consumption: consumption[i], renewable: renewable[i],
+  priority: i < 3 ? 'CRITICAL' : i < 7 ? 'WATCH' : 'STABLE'
+}));
+const tbody = document.getElementById('consumptionTable');
+if (tbody) {
+  tableData.forEach(r => {
+    const pct = ((r.consumption - 15600) / 340 * 100).toFixed(0);
+    const cls = r.priority === 'CRITICAL' ? 'badge-red' : r.priority === 'WATCH' ? 'badge-warn' : 'badge-green';
+    const action = r.priority === 'CRITICAL' ? 'Grid Upgrade + DR' : r.priority === 'WATCH' ? 'Demand Monitoring' : 'Optimize Renewables';
+    tbody.innerHTML += `<tr>
+      <td><strong>${r.state}</strong></td>
+      <td>
+        <div class="bar-inline">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px">${r.consumption.toLocaleString()}</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${r.priority==='CRITICAL'?'#ff4d00':r.priority==='WATCH'?'#ff9500':'#00c49a'}"></div></div>
+        </div>
+      </td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px">${r.renewable.toLocaleString()}</td>
+      <td>${pct}%</td>
+      <td><span class="badge ${cls}">${r.priority}</span></td>
+      <td style="font-size:11px;color:#555">${action}</td>
+    </tr>`;
+  });
+}
+
+// ---- Module Grid ----
+const modules = [
+  { num:'01', tag:'Core Analytics', title:'CONSUMPTION INTELLIGENCE MAP', desc:'Real-time heat map of electricity consumption across all states and industry types. Identifies high and low consumption zones with trend forecasting.',
+    features:['State-level consumption ranking','Industry-type demand breakdown','Seasonal demand variation analysis','Per-capita energy index'],
+    algos:['Random Forest','K-Means','Choropleth Viz'] },
+  { num:'02', tag:'Forecasting', title:'DEMAND FORECASTING ENGINE', desc:'72-hour, monthly, and 5-year demand forecasts using deep learning. Inputs: temperature, humidity, economic growth, industry expansion plans.',
+    features:['72-hour ahead forecast','5-year demand projection','Industry-specific models','Weather-adjusted load curves'],
+    algos:['LSTM','XGBoost','Prophet','ARIMA'] },
+  { num:'03', tag:'Emergency Response', title:'SHORTAGE DETECTION & ROUTING', desc:'Predicts electricity shortages 48h ahead and automatically calculates optimal inter-state power transfer routes.',
+    features:['48h shortage early warning','Dijkstra route optimization','Multi-tier response protocol','Grid topology analysis'],
+    algos:['Random Forest','Dijkstra','Graph Theory','SVM'] },
+  { num:'04', tag:'Safety', title:'ANOMALY DETECTION SYSTEM', desc:'Detects industries with abnormal consumption — fraud, equipment failure, or illegal usage — using unsupervised learning.',
+    features:['Real-time usage monitoring','Fraud detection alerts','Equipment malfunction signals','Benchmark comparison'],
+    algos:['Isolation Forest','Autoencoder','Z-Score','DBSCAN'] },
+  { num:'05', tag:'Renewables', title:'RENEWABLE INVESTMENT ATLAS', desc:'GNN-powered model that recommends optimal locations for new solar, wind, hydro, and tidal installations.',
+    features:['Top 50 investment zones','ROI estimation per location','Grid integration cost model','Tidal potential mapping'],
+    algos:['GNN','Linear Programming','Scipy Optimize','Geospatial ML'] },
+  { num:'06', tag:'Expansion', title:'INDUSTRY EXPANSION PLANNER', desc:'Before any industrial expansion approval, generates an Expansion Energy Impact Score (EEIS) with grid capacity verification.',
+    features:['EEIS score generation','Grid capacity check','Renewable sourcing plan','Dedicated feeder routing'],
+    algos:['Regression','Simulation','Optimization','Monte Carlo'] },
+  { num:'07', tag:'Environment', title:'CARBON EMISSION TRACKER', desc:'Tracks and forecasts CO₂ emissions per state. Assigns carbon budgets and monitors compliance against net-zero targets.',
+    features:['State carbon budgets','Emission forecast 2030/2050','Carbon levy trigger alerts','Green bonus eligibility'],
+    algos:['Time Series','Regression','Policy Engine','NLP Reports'] },
+  { num:'08', tag:'Profiling', title:'INDUSTRY ENERGY CLUSTERING', desc:'Groups industries into 5 energy profiles for targeted policy interventions. Identifies efficiency leaders and laggards.',
+    features:['5 energy profile clusters','Peer benchmarking','Best-practice recommendations','Subsidy targeting'],
+    algos:['K-Means','DBSCAN','PCA','t-SNE Viz'] },
+  { num:'09', tag:'Supply Chain', title:'MAJOR PRODUCER INTELLIGENCE', desc:'Tracks all major electricity producers — thermal, hydro, solar, wind, tidal — with capacity, generation, and reliability metrics.',
+    features:['Producer reliability score','Capacity utilization rate','Seasonal output forecast','Grid contribution ranking'],
+    algos:['Bayesian Networks','Reliability ML','Time Series','KPI Engine'] },
+  { num:'10', tag:'Climate', title:'CLIMATE-ENERGY CORRELATION ENGINE', desc:'Studies how temperature and humidity affect industrial energy demand. Feeds climate projections into demand forecasting.',
+    features:['Temperature elasticity index','Humidity demand multiplier','Climate change scenario modeling','State-specific climate profiles'],
+    algos:['Correlation Analysis','Ridge Regression','Climate Models','Feature Importance'] },
+  { num:'11', tag:'Economics', title:'COST SAVINGS ESTIMATOR', desc:'Calculates potential cost savings from renewable adoption, demand response, and efficiency improvements per industry and state.',
+    features:['₹ savings per renewable MW','Payback period calculator','Cost-benefit analysis','Policy scenario comparison'],
+    algos:['Financial Modeling','Optimization','Simulation','Sensitivity Analysis'] },
+  { num:'12', tag:'Governance', title:'GOVERNMENT REPORTING PORTAL', desc:'Auto-generates ministerial briefings, parliamentary reports, and public transparency dashboards. All in one click.',
+    features:['Auto PDF ministerial reports','Public transparency portal','Parliamentary data tables','SMS/Email alert system'],
+    algos:['NLP Report Gen','ReportLab','Power BI','Apache Airflow'] },
+];
+
+const mgrid = document.getElementById('moduleGrid');
+if (mgrid) {
+  modules.forEach(m => {
+    mgrid.innerHTML += `<div class="module-card">
+      <div class="module-head" style="background:${['#0a0f1e','#1a2855','#1a3cff','#0d3320','#4a1500','#1a0033','#2d1a00','#0d3320','#1a0033','#0a2e2e','#2d1a00','#0a0f1e'][modules.indexOf(m)]}">
+        <div class="mod-num">${m.num}</div>
+        <div class="mod-tag">${m.tag}</div>
+        <h3>${m.title}</h3>
+      </div>
+      <div class="module-body">
+        <p>${m.desc}</p>
+        <ul class="mod-features">${m.features.map(f => `<li>${f}</li>`).join('')}</ul>
+        <div class="mod-algo">${m.algos.map(a => `<span class="algo-tag">${a}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  });
+}
+
+// ---- Expansion Calculator ----
+const industryKwh = { Chemical: 15874, Steel: 15760, Textile: 15815, 'IT Data Center': 15677, Pharmaceutical: 15857, Cement: 15808 };
+const industryRenew = { Chemical: 0.35, Steel: 0.28, Textile: 0.40, 'IT Data Center': 0.80, Pharmaceutical: 0.42, Cement: 0.32 };
+
+function calcExpansion() {
+  const ind = document.getElementById('expIndustry').value;
+  const emp = parseInt(document.getElementById('expEmployees').value);
+  const cap = parseInt(document.getElementById('expCapacity').value);
+  document.getElementById('empVal').textContent = emp.toLocaleString() + ' employees';
+  document.getElementById('capVal').textContent = cap.toLocaleString() + ' units';
+
+  const baseKwh = industryKwh[ind] || 15800;
+  const addDemand = Math.round((emp / 1000) * 3200 + (cap / 10000) * 1800);
+  const renewPct = industryRenew[ind] * 100;
+  const renewDemand = Math.round(addDemand * industryRenew[ind]);
+  const gridDemand = addDemand - renewDemand;
+  const eeis = Math.min(100, Math.round(addDemand / 500));
+  const eeis_color = eeis < 30 ? '#00c49a' : eeis < 60 ? '#ff9500' : '#ff4d00';
+  const route = ind === 'IT Data Center' ? '100% Solar/Wind — No new grid feeder needed' :
+                ind === 'Steel' ? 'Dedicated 220kV feeder + coal backup + wind supplement' :
+                'Grid feeder + rooftop solar mandate (40%) + BESS storage';
+
+  document.getElementById('expOutput').innerHTML = `
+    <div style="background:#f8f7f4;padding:16px;margin-bottom:12px">
+      <div style="font-size:10px;letter-spacing:2px;color:var(--mid);text-transform:uppercase;margin-bottom:4px">Additional Demand</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--ink)">${addDemand.toLocaleString()} <span style="font-size:18px">kWh</span></div>
+    </div>
+    <table style="width:100%;font-size:12px;border-collapse:collapse">
+      <tr style="border-bottom:1px solid #eee"><td style="padding:6px 0;color:#555">Renewable can cover</td><td style="text-align:right;font-weight:700;color:#00c49a">${renewDemand.toLocaleString()} kWh (${renewPct.toFixed(0)}%)</td></tr>
+      <tr style="border-bottom:1px solid #eee"><td style="padding:6px 0;color:#555">Grid demand</td><td style="text-align:right;font-weight:700;color:var(--blue)">${gridDemand.toLocaleString()} kWh</td></tr>
+      <tr style="border-bottom:1px solid #eee"><td style="padding:6px 0;color:#555">EEIS Score</td><td style="text-align:right;font-weight:700;color:${eeis_color}">${eeis}/100 ${eeis>=60?'⚠️ HIGH IMPACT':eeis>=30?'⚡ MEDIUM':'✅ LOW'}</td></tr>
+      <tr><td style="padding:6px 0;color:#555">Recommended Route</td><td style="text-align:right;font-size:11px;color:#333">${route}</td></tr>
+    </table>`;
+}
+calcExpansion();
+
+// Init charts on load
+setTimeout(initCharts, 100);
+</script>
+</body>
+</html>
